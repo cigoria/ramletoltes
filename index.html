@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAM letöltés | ramletoltes.hu</title>
+<meta name="description" content="Töltsd le a hiányzó memóriát egyetlen kattintással. Válassz 2 és 128 GB között. Paródia oldal.">
+<meta name="theme-color" content="#0f2747">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+  :root{
+    --bg:#f5f7fb; --surface:#ffffff; --surface2:#eef2f9; --line:#dbe3f0;
+    --text:#0f1b33; --muted:#5b6b88; --brand:#1d5fd6; --brand-dark:#0f2747; --accent:#12a37f; --warn:#b26a00;
+    --shadow:0 10px 30px rgba(15,39,71,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1322; --surface:#121c32; --surface2:#182440; --line:#24334f;
+      --text:#e7edf9; --muted:#97a6c4; --brand:#5b9bff; --brand-dark:#0a1630; --accent:#2dd4a7; --warn:#ffb84d;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:var(--brand)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.01em;color:var(--text);text-decoration:none}
+  .logo i{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1rem}
+  .menu{display:flex;gap:26px;align-items:center}
+  .menu a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500}
+  .menu a:hover{color:var(--text)}
+  .menu .cta{background:var(--brand);color:#fff;padding:9px 16px;border-radius:9px;font-weight:600}
+  .menu .cta:hover{color:#fff;filter:brightness(1.1)}
+  @media(max-width:720px){.menu a:not(.cta){display:none}}
+
+  .hero{padding:64px 0 56px;background:linear-gradient(180deg,var(--surface),var(--bg))}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);padding:6px 12px;border-radius:999px}
+  h1{margin-top:18px;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.1;letter-spacing:-.03em;font-weight:800}
+  .lead{margin-top:18px;color:var(--muted);font-size:1.1rem;max-width:540px}
+  .bullets{margin-top:22px;list-style:none;display:grid;gap:10px}
+  .bullets li{display:flex;gap:10px;align-items:center;font-weight:500}
+  .bullets i{color:var(--accent)}
+  .trust{margin-top:28px;display:flex;gap:26px;flex-wrap:wrap}
+  .trust div{font-size:.88rem;color:var(--muted)}
+  .trust b{display:block;font-size:1.4rem;color:var(--text);letter-spacing:-.02em}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+  .panel h2{font-size:1.1rem;display:flex;align-items:center;gap:10px}
+  .panel h2 i{color:var(--brand)}
+  .panel .hint{color:var(--muted);font-size:.9rem;margin:4px 0 16px}
+  .options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:440px){.options{grid-template-columns:repeat(3,1fr)}}
+  .opt{cursor:pointer;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:14px 4px;text-align:center;font:inherit;transition:.15s}
+  .opt i{display:block;font-size:1.15rem;color:var(--muted);margin-bottom:6px}
+  .opt b{font-size:1.15rem;letter-spacing:-.01em}
+  .opt small{display:block;color:var(--muted);font-size:.72rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+  .opt.sel i{color:var(--brand)}
+  .opt:disabled{cursor:not-allowed;opacity:.6}
+  .rec{margin-top:12px;font-size:.88rem;color:var(--muted);min-height:1.4em}
+  .rec i{color:var(--accent);margin-right:6px}
+
+  .go{margin-top:16px;width:100%;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:1.05rem;padding:15px;border-radius:12px;color:#fff;background:var(--brand);display:flex;align-items:center;justify-content:center;gap:10px;transition:.15s}
+  .go:hover{filter:brightness(1.1)}
+  .go:disabled{opacity:.7;cursor:wait}
+
+  .progress{display:none;margin-top:20px}
+  .progress.on{display:block}
+  .bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .15s linear}
+  .stat{display:flex;justify-content:space-between;margin-top:8px;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .stages{margin-top:14px;display:grid;gap:8px;list-style:none}
+  .stages li{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--muted)}
+  .stages li i{width:18px;text-align:center}
+  .stages li.active{color:var(--text);font-weight:600}
+  .stages li.active i{color:var(--brand)}
+  .stages li.ok i{color:var(--accent)}
+
+  .done{display:none;margin-top:20px;padding:18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+  .done.on{display:block}
+  .done h3{display:flex;align-items:center;gap:10px;font-size:1.05rem}
+  .done h3 i{color:var(--accent)}
+  .done p{margin-top:6px;color:var(--muted);font-size:.95rem}
+  .done button{margin-top:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:9px;font:inherit;font-size:.9rem;cursor:pointer}
+  .done button:hover{border-color:var(--brand)}
+  .done .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .done .actions button{margin-top:0}
+  .done button.test{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .done button.test:hover{filter:brightness(1.1);border-color:var(--accent)}
+  .counter{margin-top:14px;font-size:.85rem;color:var(--muted);text-align:center}
+  .counter b{color:var(--text)}
+
+  section{padding:72px 0 0}
+  .head{text-align:center;max-width:620px;margin:0 auto 36px}
+  .head h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em}
+  .head p{color:var(--muted);margin-top:10px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .card .ico{width:46px;height:46px;border-radius:11px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);display:grid;place-items:center;font-size:1.2rem}
+  .card h3{margin:14px 0 6px;font-size:1.05rem}
+  .card p{color:var(--muted);font-size:.95rem}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+  .step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;counter-increment:s}
+  .step::before{content:counter(s);position:absolute;top:-14px;left:22px;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+  .step i{font-size:1.4rem;color:var(--brand)}
+  .step h3{margin:12px 0 6px;font-size:1.02rem}
+  .step p{color:var(--muted);font-size:.93rem}
+
+  .tablebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--surface2);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  td i{color:var(--brand);margin-right:8px}
+
+  details{max-width:760px;margin:0 auto 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+  summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"\f078";font-family:"Font Awesome 6 Free";font-weight:900;font-size:.75rem;color:var(--muted);transition:.2s}
+  details[open] summary::after{transform:rotate(180deg)}
+  details p{margin-top:10px;color:var(--muted);font-size:.95rem}
+
+  .notice{margin:72px auto 0;max-width:760px;display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--surface));font-size:.93rem}
+  .notice i{color:var(--warn);margin-top:3px}
+
+  footer{margin-top:64px;background:var(--brand-dark);color:#b9c7e4}
+  .foot{padding:36px 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+  .foot .logo{color:#fff}
+  .foot a{color:#b9c7e4;text-decoration:none;margin-left:18px}
+  .foot a:hover{color:#fff}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><i class="fa-solid fa-memory"></i> ramletoltes.hu</a>
+    <nav class="menu">
+      <a href="#elonyok">Előnyök</a>
+      <a href="#hogyan">Hogyan működik</a>
+      <a href="#rendszer">Követelmények</a>
+      <a href="#gyik">GYIK</a>
+      <a class="cta" href="#letoltes">Letöltés</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-bolt"></i> Azonnali memóriabővítés</span>
+        <h1>Töltsd le a hiányzó RAM-ot, szerelés nélkül.</h1>
+        <p class="lead">Válaszd ki a szükséges memóriamennyiséget, és indítsd el a letöltést. Nincs alaplap-csere, nincs csavarhúzó, nincs várakozás a futárra.</p>
+        <ul class="bullets">
+          <li><i class="fa-solid fa-circle-check"></i> 2 GB-tól 128 GB-ig választható kapacitás</li>
+          <li><i class="fa-solid fa-circle-check"></i> Regisztráció és bankkártya nélkül</li>
+          <li><i class="fa-solid fa-circle-check"></i> Minden böngészőben, minden eszközön</li>
+        </ul>
+        <div class="trust">
+          <div><b>0 Ft</b>ár</div>
+          <div><b>~7 mp</b>átlagos letöltési idő</div>
+          <div><b>128 GB</b>maximum</div>
+        </div>
+      </div>
+
+      <div class="panel" id="letoltes">
+        <h2><i class="fa-solid fa-download"></i> RAM letöltő</h2>
+        <p class="hint">Válaszd ki a kívánt memóriamennyiséget.</p>
+        <div class="options" id="options" role="radiogroup" aria-label="RAM mennyiség"></div>
+        <div class="rec" id="rec"></div>
+
+        <button class="go" id="go"><i class="fa-solid fa-cloud-arrow-down"></i> <span>Letöltés indítása</span></button>
+
+        <div class="progress" id="progress" aria-live="polite">
+          <div class="bar"><div class="fill" id="fill"></div></div>
+          <div class="stat"><span id="pct">0%</span><span id="amount">0 GB</span><span id="speed">0 GB/s</span></div>
+          <ul class="stages" id="stages"></ul>
+        </div>
+
+        <div class="done" id="done">
+          <h3><i class="fa-solid fa-circle-check"></i> A letöltés befejeződött</h3>
+          <p id="doneText"></p>
+          <div class="actions">
+            <button id="test" class="test"><i class="fa-solid fa-vial-circle-check"></i> RAM tesztelése</button>
+            <button id="again"><i class="fa-solid fa-rotate-right"></i> Új letöltés</button>
+          </div>
+        </div>
+
+        <p class="counter">Ezen az eszközön eddig összesen <b id="total">0 GB</b> RAM-ot töltöttél le.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="elonyok">
+      <div class="head"><h2>Miért érdemes minket választani?</h2><p>Egyszerű, gyors és költségmentes megoldás mindenkinek, akinek elfogyott a memóriája.</p></div>
+      <div class="grid3">
+        <div class="card"><div class="ico"><i class="fa-solid fa-gauge-high"></i></div><h3>Gyors folyamat</h3><p>A letöltés néhány másodperc alatt lefut, a kapacitástól függetlenül. Nem kell újraindítani a gépet.</p></div>
+        <div class="card"><div class="ico"><i class="fa-solid fa-shield-halved"></i></div><h3>Adatvédelem</h3><p>Nem kérünk személyes adatot, nem használunk követést, és nem küldünk semmit szerverre. Minden a böngésződben fut.</p></div>
+        <div class="card"><div class="ico"><i class="fa-solid fa-hand-holding-dollar"></i></div><h3>Költségmentes</h3><p>Nincs előfizetés, nincsenek rejtett díjak. A szolgáltatás teljesen ingyenes.</p></div>
+        <div class="card"><div class="ico"><i class="fa-solid fa-laptop"></i></div><h3>Minden eszközön</h3><p>Asztali gépen, laptopon, tableten és telefonon is ugyanúgy használható.</p></div>
+        <div class="card"><div class="ico"><i class="fa-solid fa-sliders"></i></div><h3>Rugalmas kapacitás</h3><p>Hét előre beállított méret közül választhatsz, a legkisebb 2 GB, a legnagyobb 128 GB.</p></div>
+        <div class="card"><div class="ico"><i class="fa-solid fa-headset"></i></div><h3>Egyszerű használat</h3><p>Három lépés az egész, útmutató vagy szakértelem nélkül is működik.</p></div>
+      </div>
+    </section>
+
+    <section id="hogyan">
+      <div class="head"><h2>Hogyan működik?</h2><p>Három lépésben a kívánt memóriamennyiséghez.</p></div>
+      <div class="steps">
+        <div class="step"><i class="fa-solid fa-hand-pointer"></i><h3>Válassz kapacitást</h3><p>Jelöld ki a szükséges memóriamennyiséget a 2 és 128 GB közötti opciók közül.</p></div>
+        <div class="step"><i class="fa-solid fa-cloud-arrow-down"></i><h3>Indítsd el a letöltést</h3><p>Kattints a gombra, és kövesd a folyamatot az állapotjelzőn.</p></div>
+        <div class="step"><i class="fa-solid fa-circle-check"></i><h3>Használd</h3><p>A letöltés végén megkapod a visszaigazolást, és folytathatod a munkát.</p></div>
+      </div>
+    </section>
+
+    <section id="rendszer">
+      <div class="head"><h2>Rendszerkövetelmények</h2><p>A szolgáltatás használatához a következők szükségesek.</p></div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Elem</th><th>Követelmény</th></tr></thead>
+          <tbody>
+            <tr><td><i class="fa-solid fa-globe"></i>Böngésző</td><td>Bármilyen modern böngésző (Chrome, Firefox, Edge, Safari)</td></tr>
+            <tr><td><i class="fa-solid fa-wifi"></i>Internet</td><td>Működő internetkapcsolat az oldal betöltéséhez</td></tr>
+            <tr><td><i class="fa-solid fa-microchip"></i>Hardver</td><td>Bármilyen eszköz, amely meg tudja nyitni ezt az oldalt</td></tr>
+            <tr><td><i class="fa-solid fa-face-smile"></i>Humorérzék</td><td>Kötelező</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="gyik">
+      <div class="head"><h2>Gyakori kérdések</h2></div>
+      <details>
+        <summary>Tényleg bővíti a gépem memóriáját?</summary>
+        <p>Nem. A RAM fizikai alkatrész, amelyet internetről nem lehet letölteni. Ez az oldal paródia, a letöltés pusztán animáció, a gépeden semmi sem változik.</p>
+      </details>
+      <details>
+        <summary>Mit tegyek, ha valóban kevés a memóriám?</summary>
+        <p>Zárd be a felesleges böngészőfüleket és programokat, indítsd újra a gépet, vagy szerelj be több memóriát. Ilyenkor a gépedhez illő típust és sebességet érdemes választani. Régebbi gépeknél SSD-re váltás is sokat gyorsíthat.</p>
+      </details>
+      <details>
+        <summary>Gyűjtötök adatot rólam?</summary>
+        <p>Nem. Az oldal egyetlen fájl, ami a böngésződben fut. A letöltött mennyiség számlálója csak a saját böngésződ helyi tárolójában van.</p>
+      </details>
+      <details>
+        <summary>Miért pont 128 GB a maximum?</summary>
+        <p>Mert az már elég komolynak hangzik, de még nem teljesen hihetetlen.</p>
+      </details>
+    </section>
+
+    <div class="notice">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><b>Fontos tudnivaló:</b> a ramletoltes.hu egy paródia oldal. Nem tölt le és nem módosít semmit a számítógépeden, a folyamat kizárólag szórakoztató célú.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="logo" href="#" style="margin:0"><i class="fa-solid fa-memory"></i> ramletoltes.hu</a>
+    <div>© <span id="year">2026</span> ramletoltes.hu. Paródia oldal.</div>
+    <div><a href="#elonyok">Előnyök</a><a href="#hogyan">Működés</a><a href="#gyik">GYIK</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var sizes = [2,4,8,16,32,64,128];
+  var recs = {
+    2:"Alapvető böngészéshez és szövegszerkesztéshez.",
+    4:"Könnyű irodai munkához elegendő.",
+    8:"Jó választás átlagos, napi használathoz.",
+    16:"Ajánlott: sok böngészőfül és multitasking mellett is kényelmes.",
+    32:"Videószerkesztéshez, fejlesztéshez és játékhoz.",
+    64:"Virtuális gépekhez és nehéz munkafolyamatokhoz.",
+    128:"Munkaállomások és szerverek kategóriája."
+  };
+  var stageNames = [
+    ["fa-plug","Kapcsolódás a szerverhez"],
+    ["fa-magnifying-glass","Kompatibilitás ellenőrzése"],
+    ["fa-cloud-arrow-down","Memória letöltése"],
+    ["fa-screwdriver-wrench","Telepítés (képzeletben)"],
+    ["fa-flag-checkered","Befejezés"]
+  ];
+  var results = [
+    "A gépedben most már pontosan annyi RAM van, mint az előbb. A folyamat sikeresen lefutott, a teljesítmény változatlan.",
+    "A letöltés kész. A számítógéped nem vett észre semmit, de legalább jó érzés volt.",
+    "Sikeresen letöltöttél semmit. A memória tökéletesen működik a képzeletedben.",
+    "Befejeződött. Ha valódi teljesítménynövekedést szeretnél, a GYIK-ban találsz használható tippeket."
+  ];
+
+  var selected = 16, busy = false, total = 0;
+  var $ = function(id){return document.getElementById(id)};
+  var elOptions=$('options'), elGo=$('go'), elRec=$('rec'), elProgress=$('progress'), elFill=$('fill'),
+      elPct=$('pct'), elAmount=$('amount'), elSpeed=$('speed'), elStages=$('stages'),
+      elDone=$('done'), elDoneText=$('doneText'), elAgain=$('again'), elTotal=$('total');
+
+  $('year').textContent = new Date().getFullYear();
+
+  function fmt(gb){
+    if(gb >= 1024) return (gb/1024).toLocaleString('hu-HU',{maximumFractionDigits:1}) + " TB";
+    return gb.toLocaleString('hu-HU',{maximumFractionDigits:1}) + " GB";
+  }
+  try { total = parseFloat(localStorage.getItem('ramTotal')) || 0; } catch(e){}
+  function showTotal(){ elTotal.textContent = fmt(total); }
+  showTotal();
+
+  function showRec(){ elRec.innerHTML = '<i class="fa-solid fa-circle-info"></i>' + recs[selected]; }
+
+  sizes.forEach(function(s){
+    var b = document.createElement('button');
+    b.type='button';
+    b.className='opt'+(s===selected?' sel':'');
+    b.setAttribute('role','radio');
+    b.setAttribute('aria-checked', s===selected?'true':'false');
+    b.innerHTML='<i class="fa-solid fa-memory"></i><b>'+s+'</b><small>GB</small>';
+    b.addEventListener('click',function(){
+      if(busy) return;
+      selected=s;
+      Array.prototype.forEach.call(elOptions.children,function(c){c.classList.remove('sel');c.setAttribute('aria-checked','false')});
+      b.classList.add('sel'); b.setAttribute('aria-checked','true');
+      showRec();
+    });
+    elOptions.appendChild(b);
+  });
+  showRec();
+
+  function buildStages(){
+    elStages.innerHTML='';
+    stageNames.forEach(function(s){
+      var li=document.createElement('li');
+      li.innerHTML='<i class="fa-regular fa-circle"></i><span>'+s[1]+'</span>';
+      elStages.appendChild(li);
+    });
+  }
+  function setStage(idx){
+    Array.prototype.forEach.call(elStages.children,function(li,i){
+      li.className = i<idx ? 'ok' : (i===idx ? 'active' : '');
+      var ic = li.firstChild;
+      if(i<idx) ic.className='fa-solid fa-circle-check';
+      else if(i===idx) ic.className='fa-solid '+stageNames[i][0];
+      else ic.className='fa-regular fa-circle';
+    });
+  }
+
+  function setBusy(on){
+    busy=on; elGo.disabled=on;
+    Array.prototype.forEach.call(elOptions.children,function(c){c.disabled=on});
+    elGo.querySelector('span').textContent = on ? 'Letöltés folyamatban…' : 'Letöltés indítása';
+  }
+
+  function run(){
+    if(busy) return;
+    setBusy(true);
+    elDone.classList.remove('on');
+    elProgress.classList.add('on');
+    buildStages(); setStage(0);
+    elFill.style.width='0%';
+    var start=Date.now(), duration=6500;
+    var timer=setInterval(function(){
+      var t=Math.min(1,(Date.now()-start)/duration);
+      var p = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+      elFill.style.width=(p*100).toFixed(1)+'%';
+      elPct.textContent=Math.floor(p*100)+'%';
+      elAmount.textContent=fmt(selected*p)+' / '+fmt(selected);
+      var sp=selected/(duration/1000)*(0.6+Math.random()*0.8);
+      elSpeed.textContent=fmt(sp)+'/mp';
+      var idx=Math.min(stageNames.length-1,Math.floor(p*stageNames.length));
+      setStage(idx);
+      if(t>=1){clearInterval(timer);finish();}
+    },120);
+  }
+
+  function finish(){
+    setStage(stageNames.length);
+    elFill.style.width='100%'; elPct.textContent='100%';
+    elAmount.textContent=fmt(selected)+' / '+fmt(selected);
+    total+=selected;
+    try{localStorage.setItem('ramTotal',String(total));}catch(e){}
+    showTotal();
+    elDoneText.textContent=fmt(selected)+' RAM letöltve. '+results[Math.floor(Math.random()*results.length)];
+    elDone.classList.add('on');
+    setBusy(false);
+  }
+
+  $('test').addEventListener('click',function(){
+    window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ','_blank','noopener');
+  });
+
+  elGo.addEventListener('click',run);
+  elAgain.addEventListener('click',function(){
+    elDone.classList.remove('on'); elProgress.classList.remove('on');
+  });
+})();
+</script>
+</body>
+</html>
